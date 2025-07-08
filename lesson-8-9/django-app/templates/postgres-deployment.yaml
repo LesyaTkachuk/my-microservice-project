@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: {{ .Values.postgres.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.postgres.image.repository }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.postgres.image.repository }}
+    spec:
+      containers:
+        - name: {{ .Values.postgres.image.repository }}
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.postgres.containerPort }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.configMapName }}
