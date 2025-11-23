@@ -1,5 +1,5 @@
 image:
-  repository: 371235828704.dkr.ecr.us-west-2.amazonaws.com/hw-7-repo
+  repository: 371235828704.dkr.ecr.us-west-2.amazonaws.com/ecs-hw-7
   tag: latest
   pullPolicy: IfNotPresent
 
@@ -28,21 +28,7 @@ resources:
     cpu: "1"
     memory: 2Gi
 
-postgres:
-  replicaCount: 1
-  image:
-    repository: postgres
-    tag: "14"
-  containerPort: 5432
-  service:
-    port: 5432
-
 configMapName: env
 
 config:
-  POSTGRES_HOST: postgres
-  POSTGRES_PORT: 5432
-  POSTGRES_USER: django_user
-  POSTGRES_PASSWORD: pass9764gd
-  POSTGRES_DB: django_db
   ALLOWED_HOSTS: .us-west-2.elb.amazonaws.com

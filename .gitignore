@@ -216,7 +216,7 @@ override.tf.json
 *.tfvars.json
 
 # .terraform.lock.hcl can be committed, but if you prefer ignoring:
-#.terraform.lock.hcl
+.terraform.lock.hcl
 
 # Editor-specific folders
 .vscode/
@@ -225,3 +225,8 @@ override.tf.json
 # OS-specific files
 .DS_Store
 Thumbs.db
+
+*/modules/argo-cd/charts/values.yaml
+*/modules/jenkins/values.yaml
+
+*/modules/jenkins/generated-values.yaml

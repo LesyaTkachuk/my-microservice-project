@@ -79,17 +79,63 @@ resource "aws_iam_role_policy" "jenkins_ecr_policy" {
   })
 }
 
+# data "template_file" "jenkins_values" {
+#   template = file("${path.module}/values.yaml.tpl")
+#   vars = {
+#     username = var.jenkins_username
+#     password = var.jenkins_password
+#   }
+# }
 
 
+
+# resource "helm_release" "jenkins" {
+#   name             = "jenkins"
+#   namespace        = "jenkins"
+#   chart      = "${path.module}/jenkins-5.0.16.tgz"
+#   # repository       = "https://charts.jenkins.io"
+#   # chart            = "jenkins"
+#   version          = "5.0.16"
+#   create_namespace = false
+
+#   values = [
+#     data.template_file.jenkins_values.rendered
+#   ]
+# }
+
+locals {
+  rendered_jenkins_values = templatefile("${path.module}/values.yaml.tpl", {
+    username = var.github_username
+    password = var.github_password
+  })
+}
+
+# 1. Generate file to disk
+resource "null_resource" "write_jenkins_values" {
+  provisioner "local-exec" {
+    command = <<EOT
+cat > ${path.module}/generated-values.yaml <<EOF
+${replace(local.rendered_jenkins_values, "$", "\\$")}
+EOF
+EOT
+  }
+
+  triggers = {
+    always_run = timestamp()
+  }
+}
+
+# 2. Use in-memory values in Helm (don't read from file)
 resource "helm_release" "jenkins" {
+  depends_on       = [null_resource.write_jenkins_values]
   name             = "jenkins"
   namespace        = "jenkins"
+
   repository       = "https://charts.jenkins.io"
   chart            = "jenkins"
-  version          = "5.8.27"
-  create_namespace = false
+  version          = "5.0.16"
 
-  values = [
-    file("${path.module}/values.yaml")
-  ]
+  create_namespace = false
+  values           = [ local.rendered_jenkins_values ]
+  timeout          = 600
 }

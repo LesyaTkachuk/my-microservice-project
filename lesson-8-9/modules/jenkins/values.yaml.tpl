@@ -1,4 +1,9 @@
 controller:
+  image:
+    registry: "docker.io"          
+    repository: "jenkins/jenkins"  
+    tag: "lts-jdk17"               
+    pullPolicy: "IfNotPresent"     
   admin:
     username: admin
     password: admin123
@@ -26,6 +31,7 @@ controller:
     storageClass: "ebs-sc"
     size: 10Gi
 
+  installLatestPlugins: false
   installPlugins:
     - kubernetes:latest
     - workflow-aggregator:latest
@@ -47,8 +53,8 @@ controller:
                   - usernamePassword:
                       scope: GLOBAL
                       id: github-token
-                      username: 
-                      password: 
+                      username: ${username}
+                      password: ${password}
                       description: GitHub PAT
       seed-job: |
         jobs:
@@ -58,10 +64,10 @@ controller:
                 scm {
                   git {
                     remote {
-                      url('https://github.com/AndriyDmitriv/infra.git')
+                      url('https://github.com/${username}/my-django-app.git')
                       credentials('github-token')
                     }
-                    branches('*/main')
+                    branches('*/master')
                   }
                 }
                 steps {
@@ -73,10 +79,10 @@ controller:
                             scm {
                               git {
                                 remote {
-                                  url("https://github.com/AndriyDmitriv/infra.git")
+                                  url("https://github.com/${username}/my-django-app.git")
                                   credentials("github-token")
                                 }
-                                branches("*/main")
+                                branches("*/master")
                               }
                             }
                           }
@@ -86,3 +92,4 @@ controller:
                   }
                 }
               }
+

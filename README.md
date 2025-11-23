@@ -1,87 +1,21 @@
-# Terraform Infrastructure Project — Lesson 5
+# 🚀  CI/CD Pipeline using Terraform, Jenkins, ArgoCD, Helm — Lesson 8–9
 
-Цей проєкт створює інфраструктуру в AWS за допомогою Terraform, використовуючи модульний підхід. До складу інфраструктури входять:
+This project provisions infrastructure on AWS using Terraform with a modular architecture.
+The infrastructure includes the following components:
 
-- S3 бакет і DynamoDB таблиця для бекенду Terraform
-- VPC з публічними та приватними підмережами
-- ECR репозиторій з автоматичним скануванням образів
+ - S3 bucket and DynamoDB table used as the remote backend for Terraform state management
 
----
+ - VPC with public and private subnets, route tables, and internet/NAT gateways
 
-## 📁 Структура проєкту
+ - ECR repository with automatic container image scanning
 
-lesson-5/
-│
-├── main.tf # Підключення модулів
-├── backend.tf # Налаштування бекенду для Terraform (S3 + DynamoDB)
-├── outputs.tf # Загальні вихідні дані
-│
-├── modules/
-│ ├── s3-backend/
-│ │ ├── s3.tf
-│ │ ├── dynamodb.tf
-│ │ ├── variables.tf
-│ │ └── outputs.tf
-│ │
-│ ├── vpc/
-│ │ ├── vpc.tf
-│ │ ├── routes.tf
-│ │ ├── variables.tf
-│ │ └── outputs.tf
-│ │
-│ └── ecr/
-│ ├── ecr.tf
-│ ├── variables.tf
-│ └── outputs.tf
-│
-└── README.md # Документація проєкту
+ - EKS cluster as the Kubernetes environment for workloads
 
-## ⚙️ Команди для запуску
+ - Jenkins for CI/CD pipeline execution (image building, automation, and deployments)
 
-```bash
-terraform init      # Ініціалізація проєкту, встановлення модулів і бекенду
-terraform plan      # Перевірка та попередній перегляд змін
-terraform apply     # Застосування змін і створення ресурсів
-terraform destroy   # Видалення усіх створених ресурсів
-```
+ - ArgoCD for GitOps-based continuous delivery and application synchronization
 
-📦 Опис модулів
-
-## s3-backend
-
-Модуль для створення:
-
-S3 бакета для зберігання Terraform стейту
-
-DynamoDB таблиці для блокування стейту (state locking)
-
-Використовується у backend.tf для зберігання спільного стейту інфраструктури.
-
-## vpc
-
-Модуль створює:
-
-VPC з заданим CIDR блоком
-
-Публічні та приватні підмережі
-
-Інтернет-шлюз (Internet Gateway)
-
-Таблиці маршрутизації для доступу до Інтернету
-
-## ecr
-
-Модуль створює:
-
-ECR репозиторій для зберігання Docker образів
-
-Включене автоматичне сканування образів на наявність вразливостей
-
-Політика доступу, яка дозволяє публічне зчитування образів
-
-# 🚀 Django on AWS with Helm, Docker, and Terraform - Lesson 7
-
-This project demonstrates how to deploy a Django application on AWS using Docker, Terraform for infrastructure provisioning, and Helm for Kubernetes deployment.
+ - Helm for packaging and deploying Kubernetes applications
 
 ---
 
@@ -97,6 +31,12 @@ terraform plan
 terraform apply
 ```
 
+### 1.2 Provide secrets
+
+When running `terraform plan` or `terraform apply` you will be asking to provide github credentials to the github account where both repos used in this project are used. So you have to enter them. It will generate  Jenkins and ArgoCd values.yaml files with correct credentials and not expose them into the code.
+
+![enter credentials image](lesson-8-9/images/enter-credentials.png)
+
 This will create:
 
 - An EKS (Elastic Kubernetes Service) cluster
@@ -107,7 +47,7 @@ This will create:
 
 You can verify resources in the AWS Console.
 
-### 1.2 Re-enable remote backend
+### 1.3 Re-enable remote backend
 
 Uncomment the backend.tf file and reinitialize:
 
@@ -126,103 +66,61 @@ aws eks update-kubeconfig --region us-west-2 --name <cluster_name>
 ### 1.4 Verify the connection
 
 ```
-kubectl get all
+kubectl get all --all-namespaces
 ```
 
 You should see system pods like CoreDNS and kube-proxy running in the kube-system namespace.
 
-## 🐳 Step 2 – Build and Push Docker Image to ECR
+## 🐳 Step 2 – Jenkins and ArgoCD
 
-### 2.1 Build your Docker image:
+### 2.1 Jenkins UI:
 
-From the `docker` folder:
-
-```
-docker compose build --no-cache
-```
-
-### 2.2 List Docker images:
+To get path to the Jenkins UI:
 
 ```
-docker images
+kubectl get services -n jenkins
 ```
 
-Note the name and tag of your newly created image (e.g., my_django_app:latest).
-
-### 2.3 Authenticate Docker with AWS ECR (navigate to ECR and click "View push commands"):
+To get credentials to Jenkins UI:
 
 ```
-aws ecr get-login-password --region us-west-2 | docker login --username AWS --password-stdin <repository_url>
-
 ```
 
-### 2.4 Tag your Docker image:
+Copy externalIP address and open it in your browser. After successful login you should see Jenkins jobs.
+
+![jenkins ui](lesson-8-9/images/jenkins-login.png)
+![jenkins jobs](lesson-8-9/images/jenkins-jobs.png)
+
+
+
+### 2.2 ArgoCD UI:
+
+To get path to the ArgoCD UI:
 
 ```
-docker <image_name>:latest <repository_url>:latest
+kubectl get services -n argocd
 ```
 
-### 2.5 Push the image to ECR:
+Username is admin, to get password run the next command:
 
 ```
-docker push <repository_url>:latest
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
 ```
 
-### 2.6 Copy the image URI
+Copy externalIP address and open it in your browser. After successful login you should see example-app application in healthy status:
 
-You'll need the full image URL (e.g., <account_id>.dkr.ecr.us-west-2.amazonaws.com/my-django-app:latest) for your Helm chart in the next step.
+![argoCD login page](lesson-8-9/images/argocd-login.png)
+![argoCD applications](lesson-8-9/images/argo-cd-applications.png)
 
-## 📦 Step 3 – Deploy Django App with Helm
 
-### 3.1 Update `django-app/values.yaml`:
+## 📦 Step 3 – Change version
 
-Update your Helm chart with the ECR image:
-
-```
-image:
-  repository: <repository_url>
-  tag: latest
-```
-
-Also ensure your environment variables (especially ALLOWED_HOSTS and POSTGRES_HOST) are configured correctly in values.yaml or configMap.
-
-### 3.2 Install the Helm chart
-
-From the `django-app` directory:
-
-```
-helm install django-app .
-```
-
-This will create Kubernetes resources for Django, Postgres, and optionally NGINX.
-
-### 3.3 Verify pods are running:
-
-```
-kubectl get pod -A
-```
-
-Pods should be in the Running or Completed state. If not, check logs (step 3.6).
-
-### 3.4 Get the LoadBalancer URL
+### 3.1 Create Jenkins Job
 
 ```
 kubectl get svc
 ```
 
-Copy the EXTERNAL-IP under your Django service. This may take a few minutes to appear (AWS LoadBalancer provisioning time).
-
-### 3.5 Open the app
-
-Paste the LoadBalancer URL into your browser. You should see the Django welcome page.
-
-🕒 It may take 1–3 minutes for the LoadBalancer to become available.
-
-### 3.6 Debug if needed:
-
-```
-kubectl logs <pod>
-```
 
 ## 🧹 Extra
 

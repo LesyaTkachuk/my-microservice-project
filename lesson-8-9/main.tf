@@ -67,9 +67,20 @@ module "jenkins" {
   cluster_name = module.eks.eks_cluster_name
   oidc_provider_arn = module.eks.oidc_provider_arn
   oidc_provider_url = module.eks.oidc_provider_url
+  github_username = var.github_username
+  github_password = var.github_password
   
   providers    = {
     helm       = helm
     kubernetes = kubernetes
   }
+}
+
+module "argo-cd" {
+  source       = "./modules/argo-cd"
+  namespace    = "argocd"
+  chart_version = "5.51.6"
+
+  github_username = var.github_username
+  github_password = var.github_password
 }
