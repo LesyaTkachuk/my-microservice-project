@@ -31,7 +31,6 @@ controller:
     storageClass: "ebs-sc"
     size: 10Gi
 
-  installLatestPlugins: false
   installPlugins:
     - kubernetes:latest
     - workflow-aggregator:latest
@@ -56,6 +55,9 @@ controller:
                       username: ${username}
                       password: ${password}
                       description: GitHub PAT
+      master-executors: |
+        jenkins:
+          numExecutors: 1
       seed-job: |
         jobs:
           - script: >

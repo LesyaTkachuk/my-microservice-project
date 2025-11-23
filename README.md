@@ -113,14 +113,15 @@ Copy externalIP address and open it in your browser. After successful login you 
 ![argoCD applications](lesson-8-9/images/argo-cd-applications.png)
 
 
-## 📦 Step 3 – Change version
+## 📦 Step 3 – CI/CD pipeline
 
-### 3.1 Create Jenkins Job
+### 3.1 Build Docker Image
 
-```
-kubectl get svc
-```
+In Jenkins you are able to see seed-job which builds docker image and pushes it to ECR. Push Build now button to start execution.
 
+![jenkins-job-start](lesson-8-9/images/jenkins-seed-job.png)
+
+Now you can visit a created ECR and check that image is successfully downloaded to it. This will trigger the version of our chart to be updated. ArgoCD will automatically catch this update and start application update and deploys it to the cluster.
 
 ## 🧹 Extra
 

@@ -79,29 +79,6 @@ resource "aws_iam_role_policy" "jenkins_ecr_policy" {
   })
 }
 
-# data "template_file" "jenkins_values" {
-#   template = file("${path.module}/values.yaml.tpl")
-#   vars = {
-#     username = var.jenkins_username
-#     password = var.jenkins_password
-#   }
-# }
-
-
-
-# resource "helm_release" "jenkins" {
-#   name             = "jenkins"
-#   namespace        = "jenkins"
-#   chart      = "${path.module}/jenkins-5.0.16.tgz"
-#   # repository       = "https://charts.jenkins.io"
-#   # chart            = "jenkins"
-#   version          = "5.0.16"
-#   create_namespace = false
-
-#   values = [
-#     data.template_file.jenkins_values.rendered
-#   ]
-# }
 
 locals {
   rendered_jenkins_values = templatefile("${path.module}/values.yaml.tpl", {
@@ -137,5 +114,5 @@ resource "helm_release" "jenkins" {
 
   create_namespace = false
   values           = [ local.rendered_jenkins_values ]
-  timeout          = 600
+  timeout          = 300
 }
