@@ -110,7 +110,7 @@ resource "helm_release" "jenkins" {
 
   repository       = "https://charts.jenkins.io"
   chart            = "jenkins"
-  version          = "5.0.16"
+  version          = "5.8.27"
 
   create_namespace = false
   values           = [ local.rendered_jenkins_values ]

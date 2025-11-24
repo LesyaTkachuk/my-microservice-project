@@ -1,4 +1,4 @@
-# 🚀  CI/CD Pipeline using Terraform, Jenkins, ArgoCD, Helm — Lesson 8–9
+# 🚀  PostgreSQL or Aurora Cluster launching using Terraform — Lesson 10
 
 This project provisions infrastructure on AWS using Terraform with a modular architecture.
 The infrastructure includes the following components:
@@ -16,6 +16,8 @@ The infrastructure includes the following components:
  - ArgoCD for GitOps-based continuous delivery and application synchronization
 
  - Helm for packaging and deploying Kubernetes applications
+
+ - RDS for RDB or Aurora Cluster creation
 
 ---
 
@@ -35,7 +37,7 @@ terraform apply
 
 When running `terraform plan` or `terraform apply` you will be asking to provide github credentials to the github account where both repos used in this project are used. So you have to enter them. It will generate  Jenkins and ArgoCd values.yaml files with correct credentials and not expose them into the code.
 
-![enter credentials image](lesson-8-9/images/enter-credentials.png)
+![enter credentials image](images/enter-credentials.png)
 
 This will create:
 
@@ -44,6 +46,9 @@ This will create:
 - An ECR (Elastic Container Registry) repository
 
 - Networking and IAM roles
+
+- PostgreSQL or Aurora Cluster
+
 
 You can verify resources in the AWS Console.
 
@@ -71,9 +76,26 @@ kubectl get all --all-namespaces
 
 You should see system pods like CoreDNS and kube-proxy running in the kube-system namespace.
 
-## 🐳 Step 2 – Jenkins and ArgoCD
+## 📦 Step 2 – Database creation
 
-### 2.1 Jenkins UI:
+We created reusable module `rds` which can be used to create either RDB or Aurora cluster depending only on provided variables. In both cases DB Subnet Group, Security Group and Parameter Group are created. We can easily define engine, engine_version, instance_class, multi_az through variables in `main.tf` file.
+
+### 2.1. PostgreSQL creation
+
+To create PostgresSql database just set `use_aurora = false` in `main.tf` file. 
+
+![postgresql db](images/postgresql-db.png)
+![postgresql db details](images/postgresql-db-details.png)
+
+### 2.1. Aurora Cluster creation
+
+To create PostgresSql database just set `use_aurora = true` in `main.tf` file. 
+
+![aurora-cluster](images/aurora-cluster.png)
+
+## 🐳 Step 3 – Jenkins and ArgoCD
+
+### 3.1 Jenkins UI:
 
 To get path to the Jenkins UI:
 
@@ -88,12 +110,12 @@ To get credentials to Jenkins UI:
 
 Copy externalIP address and open it in your browser. After successful login you should see Jenkins jobs.
 
-![jenkins ui](lesson-8-9/images/jenkins-login.png)
-![jenkins jobs](lesson-8-9/images/jenkins-jobs.png)
+![jenkins ui](images/jenkins-login.png)
+![jenkins jobs](images/jenkins-jobs.png)
 
 
 
-### 2.2 ArgoCD UI:
+### 3.2 ArgoCD UI:
 
 To get path to the ArgoCD UI:
 
@@ -109,17 +131,17 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.pas
 
 Copy externalIP address and open it in your browser. After successful login you should see example-app application in healthy status:
 
-![argoCD login page](lesson-8-9/images/argocd-login.png)
-![argoCD applications](lesson-8-9/images/argo-cd-applications.png)
+![argoCD login page](images/argocd-login.png)
+![argoCD applications](images/argo-cd-applications.png)
 
 
-## 📦 Step 3 – CI/CD pipeline
+## 📦 Step 4 – CI/CD pipeline
 
-### 3.1 Build Docker Image
+### 4.1 Build Docker Image
 
 In Jenkins you are able to see seed-job which builds docker image and pushes it to ECR. Push Build now button to start execution.
 
-![jenkins-job-start](lesson-8-9/images/jenkins-seed-job.png)
+![jenkins-job-start](images/jenkins-seed-job.png)
 
 Now you can visit a created ECR and check that image is successfully downloaded to it. This will trigger the version of our chart to be updated. ArgoCD will automatically catch this update and start application update and deploys it to the cluster.
 

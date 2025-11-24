@@ -1,9 +1,4 @@
-controller:
-  image:
-    registry: "docker.io"          
-    repository: "jenkins/jenkins"  
-    tag: "lts-jdk17"               
-    pullPolicy: "IfNotPresent"     
+controller:    
   admin:
     username: admin
     password: admin123
@@ -55,9 +50,6 @@ controller:
                       username: ${username}
                       password: ${password}
                       description: GitHub PAT
-      master-executors: |
-        jenkins:
-          numExecutors: 1
       seed-job: |
         jobs:
           - script: >
@@ -69,7 +61,7 @@ controller:
                       url('https://github.com/${username}/my-django-app.git')
                       credentials('github-token')
                     }
-                    branches('*/master')
+                    branches('*/lesson-10-db')
                   }
                 }
                 steps {
@@ -84,7 +76,7 @@ controller:
                                   url("https://github.com/${username}/my-django-app.git")
                                   credentials("github-token")
                                 }
-                                branches("*/master")
+                                branches("*/lesson-10-db")
                               }
                             }
                           }

@@ -4,8 +4,8 @@ applications:
     project: default
     source:
       repoURL: https://github.com/${username}/my-microservice-project.git
-      path: lesson-8-9/django-app
-      targetRevision: lesson-8-9
+      path: charts/django-app
+      targetRevision: lesson-10-db
       helm:
         valueFiles:
           - values.yaml

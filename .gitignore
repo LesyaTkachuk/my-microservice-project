@@ -226,7 +226,7 @@ override.tf.json
 .DS_Store
 Thumbs.db
 
-*/modules/argo-cd/charts/values.yaml
-*/modules/jenkins/values.yaml
+*/argo-cd/charts/values.yaml
+*/jenkins/values.yaml
 
-*/modules/jenkins/generated-values.yaml
+*/jenkins/generated-values.yaml
