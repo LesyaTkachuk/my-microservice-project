@@ -1,0 +1,34 @@
+image:
+  repository: 371235828704.dkr.ecr.us-west-2.amazonaws.com/devops-project
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 6
+
+containerPort: 8000
+
+service:
+  type: LoadBalancer
+  port: 80
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+ingress:
+  enabled: false
+
+resources:
+  limits:
+    cpu: "1"
+    memory: 5Gi
+  requests:
+    cpu: "1"
+    memory: 2Gi
+
+configMapName: env
+
+config:
+  ALLOWED_HOSTS: .us-west-2.elb.amazonaws.com
