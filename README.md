@@ -116,6 +116,7 @@ Copy externalIP address and open it in your browser. After successful login you 
 
 ![jenkins ui](images/jenkins-login.png)
 ![jenkins jobs](images/jenkins-jobs.png)
+![jenkins seed job execution](images/jenkins-job.png)
 
 ### 3.2 ArgoCD UI:
 
