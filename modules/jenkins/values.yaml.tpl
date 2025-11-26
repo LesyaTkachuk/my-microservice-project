@@ -25,7 +25,8 @@ controller:
     enabled: true
     storageClass: "ebs-sc"
     size: 10Gi
-
+    
+  installLatestPlugins: false
   installPlugins:
     - kubernetes:latest
     - workflow-aggregator:latest

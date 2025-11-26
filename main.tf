@@ -101,7 +101,7 @@ module "rds" {
   ###############################
 
   name       = "myapp-db" # Name prefix for the RDS/Aurora resources
-  use_aurora = true       # If true → create Aurora cluster; if false → create a standard RDS instance
+  use_aurora = false       # If true → create Aurora cluster; if false → create a standard RDS instance
 
   instance_class      = "db.t3.medium"  # Instance type for RDS (ignored for Aurora, which uses instance_class per node)
   allocated_storage   = 20              # Initial storage size in GB (RDS only)
